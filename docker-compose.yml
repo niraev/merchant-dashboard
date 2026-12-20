@@ -1,0 +1,35 @@
+# The dashboard with the real Go API and Postgres.
+# The passwords below are for this local setup only.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: installments
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d installments"]
+      interval: 2s
+      retries: 15
+
+  api:
+    build: ${API_SOURCE:-https://github.com/niraev/go-installments-api.git}
+    environment:
+      DATABASE_URL: postgres://app:app@db:5432/installments?sslmode=disable
+      # Nobody listens here, so webhooks fail and there is something to retry.
+      WEBHOOK_URL: http://localhost:9/webhooks
+      WEBHOOK_SECRET: local-demo-only
+      WEBHOOK_MAX_ATTEMPTS: "1"
+      DASHBOARD_EMAIL: demo@example.com
+      DASHBOARD_PASSWORD: local-demo-only
+      DASHBOARD_SESSION_KEY: local-demo-only-local-demo-only-0000
+      DASHBOARD_INSECURE_COOKIE: "true" # localhost has no HTTPS
+    ports: ["8080:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: .
+    ports: ["3000:8080"]
+    depends_on: [api]
