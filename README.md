@@ -28,7 +28,7 @@ A web dashboard for a pay-in-4 service. Staff can see orders, payment schedules 
 
 The last one covers what a fake API can't: the cookie, the wrong password, a real failed webhook, and that the API refuses requests after sign-out.
 
-The browser tests found two bugs for me. After signing out, the old screen stayed until a reload. And on a phone, the "Send again" button was off the edge of the screen.
+The tests found three bugs for me. After signing out, the old screen stayed until a reload. The order page kept showing "Waiting" after a webhook had failed. And on a phone, the "Send again" button was off the edge of the screen.
 
 ## Run it
 

@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router'
-import { useApi } from '../api'
+import { useApi, whileWaiting } from '../api'
 import { EventTable } from '../components/EventTable'
 import { Filter } from '../components/Filter'
 import { ErrorBox, Loading } from '../components/States'
@@ -13,9 +13,7 @@ export function Events() {
     queryFn: ({ pageParam }) => api.events({ status }, pageParam),
     initialPageParam: '',
     getNextPageParam: (last) => last.next_cursor || undefined,
-    // Waiting events change by themselves, so look again while there are any.
-    refetchInterval: (query) =>
-      query.state.data?.pages.some((p) => p.events.some((e) => e.status === 'pending')) ? 3_000 : false,
+    refetchInterval: (query) => whileWaiting(query.state.data?.pages.flatMap((p) => p.events)),
   })
   const events = list.data?.pages.flatMap((p) => p.events) ?? []
 

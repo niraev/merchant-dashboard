@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Api } from './types'
+import type { Api, WebhookEvent } from './types'
 
 export const isDemo = import.meta.env.VITE_DEMO === 'true'
 
@@ -13,3 +13,8 @@ export function useApi(): Api {
 }
 
 export * from './types'
+
+/** Waiting webhooks change by themselves, so look again every 3 seconds while there are any. */
+export function whileWaiting(events: WebhookEvent[] | undefined): number | false {
+  return events?.some((e) => e.status === 'pending') ? 3_000 : false
+}

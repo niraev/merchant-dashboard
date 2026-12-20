@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { useApi } from '../api'
+import { useApi, whileWaiting } from '../api'
 import { EventTable } from '../components/EventTable'
 import { ErrorBox, Loading } from '../components/States'
 import { day, isOverdue, moment, money } from '../format'
@@ -9,7 +9,11 @@ export function OrderDetail() {
   const { id = '' } = useParams()
   const api = useApi()
   const order = useQuery({ queryKey: ['order', id], queryFn: () => api.order(id) })
-  const events = useQuery({ queryKey: ['events', { order_id: id }], queryFn: () => api.events({ order_id: id }, '') })
+  const events = useQuery({
+    queryKey: ['events', { order_id: id }],
+    queryFn: () => api.events({ order_id: id }, ''),
+    refetchInterval: (query) => whileWaiting(query.state.data?.events),
+  })
 
   if (order.isPending) return <Loading what="order" />
   if (order.isError) return <ErrorBox error={order.error} onRetry={() => void order.refetch()} />
